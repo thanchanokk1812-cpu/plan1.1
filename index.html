@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="สื่อการเรียนรู้สังคมศึกษา เรื่องกฎหมายเบื้องต้น - Law Simulation Game">
+    <title>กฎหมายเบื้องต้น ม.4 - Law Simulation</title>
+    <!-- Favicon -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt for Thai text -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax for LaTeX Rendering (Retained for structure, but used for layout/logic symbols) -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        html,
+        body {
+            overflow-x: hidden !important;
+            max-width: 100vw;
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+
+        main {
+            overflow-x: hidden !important;
+            max-width: 100%;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d97706; /* amber-600 */
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b45309; /* amber-700 */
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-correct {
+            animation: celebrate 0.6s ease-in-out, bounceIn 0.5s ease-out;
+        }
+
+        .result-incorrect {
+            animation: shake 0.5s ease-in-out, bounceIn 0.3s ease-out;
+        }
+
+        @keyframes celebrate {
+
+            0%,
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+
+            25% {
+                transform: scale(1.05) rotate(-2deg);
+            }
+
+            75% {
+                transform: scale(1.05) rotate(2deg);
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            10%,
+            30%,
+            50%,
+            70%,
+            90% {
+                transform: translateX(-5px);
+            }
+
+            20%,
+            40%,
+            60%,
+            80% {
+                transform: translateX(5px);
+            }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+
+            70% {
+                transform: scale(0.95);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .result-icon {
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        /* Loading State */
+        .mathjax-loading {
+            position: relative;
+            min-height: 40px;
+        }
+
+        .btn-hitech {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(217, 119, 6, 0.2), 0 2px 4px -1px rgba(217, 119, 6, 0.1);
+        }
+
+        .btn-hitech:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(217, 119, 6, 0.3), 0 4px 6px -2px rgba(217, 119, 6, 0.1);
+        }
+
+        .btn-hitech:active {
+            transform: translateY(0);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* MathJax Adjustments - Responsive */
+        mjx-container {
+            font-size: 100% !important;
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-width: 100%;
+        }
+
+        @media (min-width: 640px) {
+            mjx-container {
+                font-size: 110% !important;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            mjx-container {
+                font-size: 120% !important;
+            }
+        }
+
+        /* Touch-friendly buttons on mobile */
+        @media (max-width: 640px) {
+
+            button,
+            .btn-hitech {
+                min-height: 44px;
+            }
+        }
+
+        /* Enhanced Focus Indicators */
+        *:focus-visible {
+            outline: 3px solid #d97706; /* amber-600 */
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        #examples-container .mathjax-loading mjx-container {
+            display: block !important;
+            margin: 1em auto !important;
+            text-align: center;
+            max-width: 100%;
+            overflow-x: visible;
+        }
+
+        /* Hamburger Menu Transition */
+        #mobile-menu {
+            transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        #mobile-menu.open {
+            max-height: 500px;
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 overflow-x-hidden">
+
+    <!-- Navbar -->
+    <nav class="bg-slate-900 backdrop-blur-md shadow-md sticky top-0 z-50 border-b border-amber-500/30">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Logo & Brand -->
+                <div class="flex items-center cursor-pointer" onclick="showSection('home')">
+                    <i class="fa-solid fa-scale-balanced text-amber-500 text-2xl sm:text-3xl mr-3"></i>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2 leading-tight">
+                        <span
+                            class="font-bold text-sm sm:text-lg md:text-xl text-white tracking-wide">นวัตกรรมการเรียนรู้กฎหมาย</span>
+                        <span class="hidden sm:inline text-slate-500">|</span>
+                        <span
+                            class="text-xs sm:text-base md:text-lg text-amber-500 font-medium">กฎหมายเบื้องต้น</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden sm:flex items-center space-x-4">
+                    <button onclick="showSection('home')"
+                        class="text-slate-300 hover:text-amber-400 transition px-3 py-2 rounded-md text-sm font-medium hover:bg-slate-800">
+                        <i class="fa-solid fa-house mr-1"></i> หน้าแรก
+                    </button>
+                </div>
+
+                <!-- Mobile Hamburger Button -->
+                <div class="flex sm:hidden">
+                    <button onclick="toggleMobileMenu()"
+                        class="text-slate-300 hover:text-amber-400 focus:outline-none p-2" aria-label="เมนูหลัก">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="bg-slate-800 border-t border-slate-700 sm:hidden">
+            <div class="px-4 py-3 space-y-3">
+                <button onclick="showSection('home'); toggleMobileMenu()"
+                    class="block w-full text-left text-slate-300 hover:text-amber-400 font-medium py-2 border-b border-slate-700">
+                    <i class="fa-solid fa-house mr-2 text-amber-500"></i> กลับหน้าแรก
+                </button>
+                <!-- Info Section inside Hamburger for Mobile -->
+                <div class="pt-2 text-xs text-slate-400 space-y-2">
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-book text-amber-400 w-5"></i>
+                        <span>รายวิชา สังคมศึกษา (ส31101)</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-graduation-cap text-blue-400 w-5"></i>
+                        <span>ระดับชั้นมัธยมศึกษาปีที่ 4</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-gavel text-slate-300 w-5"></i>
+                        <span>ออกแบบโดย: ครูธันย์ชนก ทิพกนก</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Info (Desktop/Tablet Only) -->
+    <div class="hidden sm:block bg-slate-800 border-b border-amber-500/20">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-2 sm:py-3">
+            <div
+                class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 text-center sm:text-left text-slate-300">
+                <div class="text-xs sm:text-sm">
+                    <i class="fa-solid fa-book text-amber-500 mr-1"></i>
+                    <span class="font-medium text-white">รายวิชา สังคมศึกษา</span>
+                    <span class="mx-1 sm:mx-2 text-slate-600">|</span>
+                    <span class="font-mono">รหัสวิชา ส31101</span>
+                </div>
+                <div class="text-xs sm:text-sm">
+                    <i class="fa-solid fa-graduation-cap text-blue-400 mr-1"></i>
+                    <span>ระดับชั้นมัธยมศึกษาปีที่ 4</span>
+                </div>
+                <div class="text-xs sm:text-sm">
+                    <i class="fa-solid fa-gavel text-slate-400 mr-1"></i>
+                    <span class="font-medium text-white">ออกแบบโดย:</span> <span>ครูธันย์ชนก ทิพกนก</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl mx-auto p-3 sm:p-4 md:p-6 mb-6 sm:mb-10">
+
+        <!-- SECTION: HOME -->
+        <section id="home"
+            class="fade-in min-h-[70vh] sm:min-h-[80vh] flex flex-col items-center justify-center text-center py-4 sm:py-6">
+            <div
+                class="bg-white rounded-2xl sm:rounded-3xl shadow-xl p-6 sm:p-8 md:p-10 lg:p-16 relative overflow-hidden max-w-4xl w-full border border-slate-200">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-amber-400 to-amber-600"></div>
+
+                <div class="text-amber-500 text-6xl mb-4"><i class="fa-solid fa-building-columns"></i></div>
+                <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-slate-800 mb-3 sm:mb-4 px-2">
+                    แฟ้มคดีจำลอง: กฎหมายเบื้องต้น</h1>
+                <p class="text-base sm:text-lg text-slate-500 mb-6 sm:mb-8 md:mb-10 px-2 max-w-2xl mx-auto">
+                    ยินดีต้อนรับสู่สำนักงานกฎหมายจำลอง กฎหมายไม่ใช่แค่การท่องจำตัวบท แต่คือ "เครื่องมือในการจัดระเบียบสังคม" ทดสอบวิจารณญาณของคุณได้ที่นี่
+                </p>
+
+                <div
+                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6 mb-8 sm:mb-10 md:mb-12">
+                    <button onclick="showSection('learn')"
+                        class="btn-hitech bg-white border-2 border-slate-200 p-4 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl flex flex-col items-center hover:border-amber-500 hover:bg-amber-50 active:scale-95 group focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        <div
+                            class="bg-amber-100 text-amber-600 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center text-xl sm:text-2xl mb-3 sm:mb-4 group-hover:bg-amber-600 group-hover:text-white group-hover:scale-110 transition-all duration-300">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                        <h3 class="font-semibold text-base sm:text-lg text-slate-700">ศึกษาแฟ้มคดีตัวอย่าง</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1 sm:mt-2">ทฤษฎีและแนวทางพิจารณาคดี</p>
+                    </button>
+
+                    <button onclick="setupGroupQuiz()"
+                        class="btn-hitech bg-white border-2 border-slate-200 p-4 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl flex flex-col items-center hover:border-blue-500 hover:bg-blue-50 active:scale-95 group focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <div
+                            class="bg-blue-100 text-blue-600 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center text-xl sm:text-2xl mb-3 sm:mb-4 group-hover:bg-blue-600 group-hover:text-white group-hover:scale-110 transition-all duration-300">
+                            <i class="fa-solid fa-users-gavel"></i>
+                        </div>
+                        <h3 class="font-semibold text-base sm:text-lg text-slate-700">พิจารณาคดีกลุ่ม</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1 sm:mt-2">Role-play เป็นทีมที่ปรึกษา</p>
+                    </button>
+
+                    <button onclick="setupSoloQuiz()"
+                        class="btn-hitech bg-white border-2 border-slate-200 p-4 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl flex flex-col items-center hover:border-slate-800 hover:bg-slate-100 active:scale-95 group sm:col-span-2 lg:col-span-1 focus:ring-2 focus:ring-slate-800 focus:outline-none">
+                        <div
+                            class="bg-slate-200 text-slate-700 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center text-xl sm:text-2xl mb-3 sm:mb-4 group-hover:bg-slate-800 group-hover:text-white group-hover:scale-110 transition-all duration-300">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </div>
+                        <h3 class="font-semibold text-base sm:text-lg text-slate-700">ว่าความเดี่ยว</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1 sm:mt-2">ทดสอบทักษะวิเคราะห์ส่วนบุคคล</p>
+                    </button>
+                </div>
+
+                <div class="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-slate-100">
+                    <p class="text-slate-500 text-xs sm:text-sm font-light px-2">
+                        <i class="fa-solid fa-scale-unbalanced mr-1"></i> เน้นทักษะ: <span
+                            class="text-amber-600 font-medium">คิดวิเคราะห์ และ สะท้อนคิด (Analytical & Reflection)</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: LEARN -->
+        <section id="learn" class="hidden fade-in">
+            <div class="mb-4 sm:mb-6 flex items-center gap-2 sm:gap-3 flex-wrap">
+                <button onclick="showSection('home')"
+                    class="bg-white p-2 sm:p-2.5 rounded-full shadow hover:bg-slate-100 text-slate-600 text-sm sm:text-base focus:ring-2 focus:ring-amber-500">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <h2 class="text-lg sm:text-xl md:text-2xl font-bold text-slate-800">แฟ้มคดีตัวอย่าง (Case Studies)</h2>
+            </div>
+
+            <!-- Concept Card -->
+            <div
+                class="glass-panel p-4 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl shadow-sm mb-4 sm:mb-6 border-l-4 border-amber-500">
+                <h3 class="text-lg sm:text-xl font-bold text-amber-700 mb-2"><i
+                        class="fa-solid fa-lightbulb mr-2"></i>หลักการพื้นฐานทางกฎหมาย</h3>
+                <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                    กฎหมายแบ่งออกเป็นหลายประเภท แต่ที่เกี่ยวข้องกับชีวิตประจำวันมากที่สุดคือ <b>กฎหมายแพ่งและพาณิชย์</b> (ว่าด้วยเรื่องสิทธิ หน้าที่ ทรัพย์สิน ครอบครัว) มุ่งเน้นไปที่ "การชดใช้ค่าเสียหาย" และความสมบูรณ์ของนิติกรรม (โมฆะ/โมฆียะ) และ <b>กฎหมายอาญา</b> ที่มุ่งเน้นไปที่ "ความผิดต่อรัฐ" หลักสำคัญคือ "ไม่มีเจตนา ไม่มีความผิด" (เว้นแต่ประมาท)
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mt-4 sm:mt-5">
+                    <div class="bg-amber-50 p-3 sm:p-4 rounded-lg sm:rounded-xl border border-amber-200">
+                        <div class="font-bold text-sm sm:text-base text-amber-700">โมฆะ (Void)</div>
+                        <div class="text-xs sm:text-sm text-slate-600 mt-1">นิติกรรมที่เสียเปล่ามาตั้งแต่ต้น ไม่มีผลบังคับทางกฎหมายใดๆ ทั้งสิ้น เสมือนไม่เคยเกิดขึ้น</div>
+                    </div>
+                    <div class="bg-blue-50 p-3 sm:p-4 rounded-lg sm:rounded-xl border border-blue-200">
+                        <div class="font-bold text-sm sm:text-base text-blue-700">โมฆียะ (Voidable)</div>
+                        <div class="text-xs sm:text-sm text-slate-600 mt-1">นิติกรรมที่มีผลสมบูรณ์จนกว่าจะถูก "บอกล้าง" (ยกเลิก) หรือหากยอมรับก็สามารถ "ให้สัตยาบัน" ได้</div>
+                    </div>
+                    <div
+                        class="bg-slate-100 p-3 sm:p-4 rounded-lg sm:rounded-xl border border-slate-300 sm:col-span-2 lg:col-span-1">
+                        <div class="font-bold text-sm sm:text-base text-slate-800">เจตนา vs ประมาท</div>
+                        <div class="text-xs sm:text-sm text-slate-600 mt-1"><b>เจตนา:</b> รู้สำนึกในการกระทำและประสงค์ต่อผล <br><b>ประมาท:</b> ปราศจากความระมัดระวังซึ่งบุคคลในภาวะเช่นนั้นจักต้องมี</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Examples -->
+            <div class="space-y-4 sm:space-y-6">
+                <h3 class="text-base sm:text-lg font-bold text-slate-700 ml-1 sm:ml-2">ตัวอย่างการพิจารณาคดี</h3>
+
+                <!-- Example Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 md:gap-6" id="examples-container">
+                    <!-- Example items will be injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: GROUP QUIZ -->
+        <section id="group-quiz" class="hidden fade-in">
+            <div class="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                    <button onclick="showSection('home')"
+                        class="bg-white p-2 sm:p-2.5 rounded-full shadow hover:bg-slate-100 text-slate-600 text-sm sm:text-base focus:ring-2 focus:ring-amber-500">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <h2 class="text-lg sm:text-xl md:text-2xl font-bold text-slate-800">พิจารณาคดีกลุ่ม (Team Role-play)</h2>
+                </div>
+                <button onclick="setupGroupQuiz()"
+                    class="btn-hitech bg-amber-600 text-white px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg sm:rounded-xl shadow-lg hover:bg-amber-700 active:scale-95 text-sm sm:text-base w-full sm:w-auto focus:ring-2 focus:ring-amber-300">
+                    <i class="fa-solid fa-shuffle mr-2"></i> สุ่มสถานการณ์คดีใหม่
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 md:gap-6" id="group-quiz-container">
+                <!-- Group cards generated by JS -->
+            </div>
+        </section>
+
+        <!-- SECTION: SOLO QUIZ -->
+        <section id="solo-quiz" class="hidden fade-in">
+            <div class="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                    <button onclick="showSection('home')"
+                        class="bg-white p-2 sm:p-2.5 rounded-full shadow hover:bg-slate-100 text-slate-600 text-sm sm:text-base focus:ring-2 focus:ring-amber-500">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <h2 class="text-lg sm:text-xl md:text-2xl font-bold text-slate-800">ว่าความเดี่ยว (Solo Role-play)</h2>
+                </div>
+                <!-- เพิ่มปุ่ม Refresh สำหรับ Solo Quiz -->
+                <button onclick="setupSoloQuiz()"
+                    class="btn-hitech bg-slate-800 text-white px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg sm:rounded-xl shadow-lg hover:bg-slate-900 active:scale-95 text-sm sm:text-base w-full sm:w-auto focus:ring-2 focus:ring-slate-500">
+                    <i class="fa-solid fa-shuffle mr-2"></i> สุ่มสถานการณ์คดีใหม่
+                </button>
+            </div>
+
+            <div class="max-w-2xl mx-auto" id="solo-quiz-container">
+                <!-- Solo card generated by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JS LOGIC -->
+    <script>
+        // --- MOBILE MENU LOGIC ---
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.classList.contains('open')) {
+                menu.classList.remove('open');
+            } else {
+                menu.classList.add('open');
+            }
+        }
+
+        // --- CONSTANTS ---
+        const scenariosBase = [
+            {
+                id: 'will_creation',
+                type: 'กฎหมายแพ่ง: พินัยกรรม',
+                title: 'การร่างพินัยกรรมให้ผู้เยาว์',
+                desc: 'ลูกความของคุณเป็นเด็กนักเรียน แจ้งว่าตนเองอายุเท่ากับ <b>[N]</b> ปีบริบูรณ์ เดินมาที่สำนักงานทนายความ เพื่อขอให้คุณร่างพินัยกรรมยกสมบัติชิ้นโปรดให้เพื่อนสนิท ในฐานะทนายความ คุณจะให้คำแนะนำและตัดสินใจดำเนินการอย่างไร?<br><br><span class="text-blue-700 font-semibold bg-blue-50 px-2 py-1 rounded inline-block mt-2"><i class="fa-solid fa-gamepad mr-1"></i> ทางเลือกตัดสินใจ (พิมพ์หมายเลข):</span><br><b class="text-slate-700 mt-1 block">1</b> : ปฏิเสธการร่าง เพราะพินัยกรรมจะตกเป็น "โมฆะ"<br><b class="text-slate-700">2</b> : ดำเนินการร่างให้ เพราะมีผล "สมบูรณ์" ตามกฎหมาย<br><b class="text-slate-700">3</b> : ดำเนินการร่างให้ แต่แจ้งว่ามีผลเป็น "โมฆียะ"',
+                visual: '<div class="text-amber-500 text-5xl mb-4"><i class="fa-solid fa-file-signature"></i></div>',
+                varUnit: 'ปีบริบูรณ์',
+                ansUnit: 'หมายเลขตัวเลือก (1, 2, 3)',
+                solve: (n) => {
+                    // อายุ < 15 เป็นโมฆะ (1), อายุ >= 15 สมบูรณ์ (2)
+                    return n < 15 ? 1 : 2;
+                },
+                formula: '<b>หลักกฎหมายแพ่งและพาณิชย์:</b><br>บุคคลจะทำพินัยกรรมได้เมื่ออายุ 15 ปีบริบูรณ์ขึ้นไป มิฉะนั้นตกเป็น <b>"โมฆะ"</b> ทันที (ไม่เป็นโมฆียะ)<br>ดังนั้น หากอายุ < 15 ตอบข้อ 1 / หากอายุ $\\geq$ 15 ตอบข้อ 2'
+            },
+            {
+                id: 'loan_interest',
+                type: 'กฎหมายแพ่ง: กู้ยืมเงิน',
+                title: 'สัญญากู้ยืมและดอกเบี้ยหฤโหด',
+                desc: 'ลูกความปล่อยเงินกู้ให้คนรู้จัก โดยระบุในสัญญาให้คิดดอกเบี้ยร้อยละ <b>[N]</b> <span class="text-red-600 underline">ต่อเดือน</span> ลูกหนี้เบี้ยวหนี้ ลูกความจึงมาจ้างคุณฟ้องร้อง คุณจะพิจารณาความสมบูรณ์ของสัญญาดอกเบี้ยนี้อย่างไร?<br><br><span class="text-blue-700 font-semibold bg-blue-50 px-2 py-1 rounded inline-block mt-2"><i class="fa-solid fa-gamepad mr-1"></i> ทางเลือกตัดสินใจ (พิมพ์หมายเลข):</span><br><b class="text-slate-700 mt-1 block">1</b> : สมบูรณ์ ฟ้องร้องเอาดอกเบี้ยได้เต็มจำนวน<br><b class="text-slate-700">2</b> : เฉพาะข้อตกลงเรื่องดอกเบี้ยตกเป็น "โมฆะ" ฟ้องได้แค่เงินต้น<br><b class="text-slate-700">3</b> : สัญญาทั้งฉบับตกเป็น "โมฆะ" ฟ้องอะไรไม่ได้เลย',
+                visual: '<div class="text-green-600 text-5xl mb-4"><i class="fa-solid fa-money-bill-trend-up"></i></div>',
+                varUnit: '% ต่อเดือน',
+                ansUnit: 'หมายเลขตัวเลือก (1, 2, 3)',
+                solve: (n) => {
+                    // กฎหมายห้ามดอกเบี้ยเกิน 15% ต่อปี (1.25% ต่อเดือน)
+                    const yearInterest = n * 12;
+                    return yearInterest > 15 ? 2 : 1;
+                },
+                formula: '<b>หลักกฎหมาย:</b> ห้ามคิดดอกเบี้ยเกินร้อยละ 15 ต่อปี (คิดเป็นร้อยละ 1.25 ต่อเดือน)<br>หากคิดเกิน ดอกเบี้ยจะตกเป็น <b>"โมฆะ"</b> ทั้งหมด (เรียกไม่ได้เลย) แต่ไม่กระทบถึงเงินต้น (สัญญาหลักยังคงอยู่)<br>ดังนั้น นำ $N \\times 12$ เพื่อหาดอกเบี้ยต่อปี หากเกิน 15 ให้ตอบข้อ 2 หากไม่เกินตอบข้อ 1'
+            },
+            {
+                id: 'criminal_charge',
+                type: 'กฎหมายอาญา: ทรัพย์',
+                title: 'องค์ประกอบความผิดฐานลักทรัพย์',
+                desc: 'จำเลยร่วมกับเพื่อนรวมกลุ่มกันทั้งหมด <b>[N]</b> คน <i>(หมายเหตุ: ให้ใช้เลขหลักหน่วยของคุณ หากหลักหน่วยเป็น 0 ให้ถือว่าเป็น 10 คน)</i> เข้าไปใช้มีดขู่บังคับเอาทรัพย์สินของเหยื่อในยามวิกาล ในฐานะอัยการ คุณจะตั้งข้อหาที่หนักที่สุดคืออะไร?<br><br><span class="text-blue-700 font-semibold bg-blue-50 px-2 py-1 rounded inline-block mt-2"><i class="fa-solid fa-gamepad mr-1"></i> ทางเลือกตัดสินใจ (พิมพ์หมายเลข):</span><br><b class="text-slate-700 mt-1 block">1</b> : ลักทรัพย์<br><b class="text-slate-700">2</b> : ชิงทรัพย์<br><b class="text-slate-700">3</b> : ปล้นทรัพย์',
+                visual: '<div class="text-slate-700 text-5xl mb-4"><i class="fa-solid fa-handcuffs"></i></div>',
+                varUnit: 'เลขประจำตัว',
+                ansUnit: 'หมายเลขตัวเลือก (1, 2, 3)',
+                solve: (n) => {
+                    let people = n % 10;
+                    if (people === 0) people = 10;
+                    // ลักทรัพย์โดยใช้กำลัง = ชิงทรัพย์. ถ้าร่วมกัน 3 คนขึ้นไป = ปล้นทรัพย์
+                    return people >= 3 ? 3 : 2;
+                },
+                formula: '<b>หลักกฎหมายอาญา:</b><br>การขู่บังคับเอาทรัพย์ = <b>ชิงทรัพย์</b><br>หากชิงทรัพย์โดยร่วมกระทำความผิดด้วยกันตั้งแต่ <b>3 คนขึ้นไป</b> จะยกระดับเป็นความผิดฐาน <b>"ปล้นทรัพย์"</b> ทันที<br>ผู้ก่อเหตุ = จำนวนผู้ร่วมขบวนการ หาก $\\geq$ 3 ตอบข้อ 3'
+            },
+            {
+                id: 'marital_property',
+                type: 'กฎหมายครอบครัว',
+                title: 'การแบ่งสินสมรส',
+                desc: 'สามีภรรยาจดทะเบียนสมรสถูกต้องตามกฎหมาย ต่อมาภรรยาใช้เงินเดือนตนเองซื้อลอตเตอรี่แล้วถูกรางวัลได้เงินจำนวน <b>[N]</b> ล้านบาท ต่อมาทั้งคู่มีเรื่องบาดหมางและตัดสินใจจดทะเบียนหย่า สามีมีสิทธิฟ้องแบ่งเงินรางวัลลอตเตอรี่นี้เท่าไร?<br><br><span class="text-blue-700 font-semibold bg-blue-50 px-2 py-1 rounded inline-block mt-2"><i class="fa-solid fa-gamepad mr-1"></i> ระบุตัวเลข (คำนวณ):</span><br>พิมพ์จำนวนเงินที่สามีมีสิทธิได้รับตามกฎหมาย',
+                visual: '<div class="text-pink-500 text-5xl mb-4"><i class="fa-solid fa-ring"></i></div>',
+                varUnit: 'ล้านบาท (เงินรางวัล)',
+                ansUnit: 'ล้านบาท',
+                solve: (n) => {
+                    // สินสมรส แบ่งคนละครึ่ง
+                    return n / 2;
+                },
+                formula: '<b>หลักกฎหมายครอบครัว:</b><br>ทรัพย์สินที่ได้มาในระหว่างการสมรส (แม้จะใช้เงินเดือนส่วนตัวซื้อ) กฎหมายให้สันนิษฐานไว้ก่อนว่าเป็น <b>"สินสมรส"</b><br>เมื่อหย่าร้าง สินสมรสจะต้องนำมาแบ่งคนละครึ่ง (50:50) เสมอ<br>การคำนวณ: $\\frac{N}{2}$ ล้านบาท'
+            },
+            {
+                id: 'child_labor',
+                type: 'กฎหมายคุ้มครองแรงงาน',
+                title: 'การพิจารณารับเยาวชนเข้าทำงาน',
+                desc: 'ในฐานะฝ่ายบุคคล (HR) มีผู้มาสมัครงานพาร์ทไทม์เป็นพนักงานเสิร์ฟ ซึ่งผู้สมัครแจ้งว่าตนเองมีอายุ <b>[N]</b> ปี คุณจะตัดสินใจอิงตามกฎหมายแรงงานอย่างไรมิให้บริษัทโดนปรับ?<br><br><span class="text-blue-700 font-semibold bg-blue-50 px-2 py-1 rounded inline-block mt-2"><i class="fa-solid fa-gamepad mr-1"></i> ทางเลือกตัดสินใจ (พิมพ์หมายเลข):</span><br><b class="text-slate-700 mt-1 block">1</b> : ปฏิเสธเด็ดขาด เพราะอายุไม่ถึงเกณฑ์ขั้นต่ำ<br><b class="text-slate-700">2</b> : รับได้ แต่ต้องแจ้งพนักงานตรวจแรงงาน และมีข้อจำกัดเรื่องเวลา<br><b class="text-slate-700">3</b> : รับได้ตามปกติเสมือนลูกจ้างทั่วไปไม่มีข้อจำกัดพิเศษ',
+                visual: '<div class="text-amber-600 text-5xl mb-4"><i class="fa-solid fa-id-card-clip"></i></div>',
+                varUnit: 'อายุ (ปี)',
+                ansUnit: 'หมายเลขตัวเลือก (1, 2, 3)',
+                solve: (n) => {
+                    // <15 ห้ามจ้าง, 15-18 จ้างได้แต่มีเงื่อนไข, >18 ผู้ใหญ่
+                    return n < 15 ? 1 : (n < 18 ? 2 : 3);
+                },
+                formula: '<b>พ.ร.บ. คุ้มครองแรงงาน:</b><br>อายุ < 15 ปี : <b>ห้ามจ้างเด็ดขาด</b> (ตอบ 1)<br>อายุ 15 แต่ไม่ถึง 18 ปี : <b>จ้างได้</b> แต่มีเงื่อนไขคุ้มครองพิเศษ เช่น ห้ามทำโอที และต้องแจ้งเจ้าพนักงาน (ตอบ 2)<br>อายุ $\\geq$ 18 ปี : พ้นวัยแรงงานเด็ก จ้างได้ปกติ (ตอบ 3)'
+            },
+            {
+                id: 'loan_evidence',
+                type: 'กฎหมายแพ่ง: หลักฐานกู้ยืม',
+                title: 'การฟ้องร้องคดีกู้ยืมเงินปากเปล่า',
+                desc: 'นาย A ยืมเงินนาย B เป็นจำนวน <b>[N]</b>00 บาท (นำเลขที่ของคุณมาคูณ 100) โดยตกลงสัญญากันด้วยวาจา ไม่มีการทำสัญญาลายลักษณ์อักษร ต่อมานาย A ไม่ยอมคืนเงิน นาย B จะสามารถฟ้องร้องบังคับคดีได้หรือไม่?<br><br><span class="text-blue-700 font-semibold bg-blue-50 px-2 py-1 rounded inline-block mt-2"><i class="fa-solid fa-gamepad mr-1"></i> ทางเลือกตัดสินใจ (พิมพ์หมายเลข):</span><br><b class="text-slate-700 mt-1 block">1</b> : ฟ้องได้ เพราะจำนวนเงินไม่เกินที่กฎหมายระบุบังคับ<br><b class="text-slate-700">2</b> : ฟ้องไม่ได้ เพราะขาดหลักฐานเป็นหนังสือ',
+                visual: '<div class="text-slate-600 text-5xl mb-4"><i class="fa-solid fa-comments-dollar"></i></div>',
+                varUnit: '× 100 บาท',
+                ansUnit: 'หมายเลขตัวเลือก (1, 2)',
+                solve: (n) => {
+                    const amount = n * 100;
+                    // เกิน 2000 ต้องมีหลักฐานเป็นหนังสือ
+                    return amount > 2000 ? 2 : 1;
+                },
+                formula: '<b>หลักกฎหมายกู้ยืมเงิน:</b><br>การกู้ยืมเงินจำนวน <b>"กว่า 2,000 บาท ขึ้นไป"</b> ต้องมีหลักฐานแห่งการกู้ยืมเป็นหนังสือและลงลายมือชื่อผู้ยืม มิฉะนั้นจะ <b>ฟ้องร้องไม่ได้</b><br>ยอดเงิน = $N \\times 100$ บาท หากยอด > 2,000 บาท ตอบข้อ 2 หาก $\\leq$ 2,000 ตอบข้อ 1'
+            }
+        ];
+
+        // Updated example data with Law context
+        const exampleData = [
+            {
+                type: 'การทำนิติกรรมผู้เยาว์',
+                title: 'Case #1: วัยรุ่นกับการซื้อบ้าน',
+                q: 'นายจอห์น อายุ 17 ปี นำเงินเก็บจากการแคสต์เกมไปทำสัญญาซื้อบ้านเดี่ยวราคา 5 ล้านบาท โดยพ่อแม่ไม่ทราบเรื่อง สัญญานี้มีผลอย่างไร?',
+                visual: '<div class="text-amber-500 text-6xl my-4 text-center"><i class="fa-solid fa-house-chimney-window"></i></div>',
+                method: '<b>การวิเคราะห์:</b><br>บุคคลอายุไม่ถึง 20 ปีบริบูรณ์ ถือเป็น "ผู้เยาว์" การทำนิติกรรมใดๆ ต้องได้รับความยินยอมจากผู้แทนโดยชอบธรรม (พ่อแม่) ก่อน<br><b>ผลทางกฎหมาย:</b> นิติกรรมตกเป็น <b>"โมฆียะ"</b> (มีผลบังคับใช้จนกว่าพ่อแม่จะบอกล้าง หรือหากพ่อแม่ยอมรับก็สามารถให้สัตยาบันได้)'
+            },
+            {
+                type: 'กฎหมายครอบครัว',
+                title: 'Case #2: เงื่อนไขการสมรส',
+                q: 'ชายจดทะเบียนสมรสกับหญิงคนที่ 1 ถูกต้องตามกฎหมาย ต่อมาแอบไปจดทะเบียนสมรสกับหญิงคนที่ 2 โดยนายทะเบียนตรวจสอบไม่พบ การสมรสครั้งที่สองเป็นอย่างไร?',
+                visual: '<div class="text-pink-500 text-6xl my-4 text-center"><i class="fa-solid fa-heart-crack"></i></div>',
+                method: '<b>การวิเคราะห์:</b><br>เงื่อนไขสำคัญของการสมรสคือ "ชายหรือหญิงจะทำการสมรสในขณะที่ตนมีคู่สมรสอยู่ไม่ได้" (ห้ามสมรสซ้อน) การฝ่าฝืนข้อนี้ขัดต่อความสงบเรียบร้อยของประชาชนอย่างร้ายแรง<br><b>ผลทางกฎหมาย:</b> การจดทะเบียนสมรสครั้งที่ 2 ตกเป็น <b>"โมฆะ"</b> (เสียเปล่ามาตั้งแต่ต้น เสมือนไม่เคยเกิดขึ้น)'
+            },
+            {
+                type: 'กฎหมายอาญา (เจตนา)',
+                title: 'Case #3: อุบัติเหตุหรือฆาตกรรม?',
+                q: 'นายแดงขับรถชนคนข้ามถนนเสียชีวิต เพราะมัวแต่ก้มพิมพ์ข้อความในโทรศัพท์มือถือขณะขับรถ นายแดงมีความผิดฐานฆ่าคนตายโดยเจตนาหรือไม่?',
+                visual: '<div class="text-slate-600 text-6xl my-4 text-center"><i class="fa-solid fa-car-burst"></i></div>',
+                method: '<b>การวิเคราะห์:</b><br>นายแดงไม่ได้ "ประสงค์ต่อผล" หรือเล็งเห็นผลว่าจะชนคนตาย จึงไม่มีเจตนาฆ่า แต่การเล่นมือถือขณะขับรถเป็นการกระทำที่ "ปราศจากความระมัดระวัง" ซึ่งบุคคลในภาวะเช่นนั้นจักต้องมี<br><b>ผลทางกฎหมาย:</b> ไม่ผิดฐานฆ่าคนตายโดยเจตนา แต่มีความผิดทางอาญาฐาน <b>"กระทำโดยประมาทเป็นเหตุให้ผู้อื่นถึงแก่ความตาย"</b>'
+            },
+            {
+                type: 'กฎหมายแพ่ง (บุคคล)',
+                title: 'Case #4: พินัยกรรมให้เจ้าตูบ',
+                q: 'มหาเศรษฐีทำพินัยกรรมระบุว่า ขอจัดสรรทรัพย์สินทั้งหมด 100 ล้านบาท ให้แก่ "เจ้าตูบ" สุนัขแสนรัก พินัยกรรมข้อนี้มีผลบังคับใช้หรือไม่?',
+                visual: '<div class="text-orange-500 text-6xl my-4 text-center"><i class="fa-solid fa-dog"></i></div>',
+                method: '<b>การวิเคราะห์:</b><br>ตามกฎหมายแพ่ง "สภาพบุคคล" เริ่มต้นเมื่อคลอดอยู่รอดเป็นทารก สัตว์เลี้ยงถือเป็น "ทรัพย์" ชนิดหนึ่ง ไม่ใช่บุคคล จึงไม่อาจเป็นผู้รับสิทธิหรือหน้าที่ทางกฎหมายได้<br><b>ผลทางกฎหมาย:</b> ข้อกำหนดในพินัยกรรมที่ยกทรัพย์สินให้สุนัข ตกเป็น <b>"โมฆะ"</b> ไม่มีผลบังคับใช้ทางกฎหมาย'
+            },
+            {
+                type: 'กฎหมายครอบครัว',
+                title: 'Case #5: ของหมั้น',
+                q: 'ชายและหญิงตกลงหมั้นกัน ฝ่ายชายมอบแหวนเพชรให้เป็นของหมั้น ต่อมาฝ่ายหญิงเปลี่ยนใจ แอบไปแต่งงานกับชายอื่น ฝ่ายชายจะเรียกร้องสิ่งใดได้บ้าง?',
+                visual: '<div class="text-purple-500 text-6xl my-4 text-center"><i class="fa-solid fa-gem"></i></div>',
+                method: '<b>การวิเคราะห์:</b><br>ของหมั้นคือทรัพย์สินที่ให้เพื่อเป็นประกันว่าจะสมรส เมื่อฝ่ายหญิงเป็นฝ่ายผิดสัญญาหมั้น (ไม่ยอมสมรสด้วย) ฝ่ายชายจึงมีสิทธิในทางกฎหมาย<br><b>ผลทางกฎหมาย:</b> ฝ่ายชาย <b>มีสิทธิเรียกของหมั้นคืนได้ทั้งหมด</b> และสามารถฟ้องเรียกค่าทดแทนความเสียหายได้ด้วย (แต่จะฟ้องบังคับให้ฝ่ายหญิงมาแต่งงานไม่ได้)'
+            }
+        ];
+
+        // --- MATHJAX UTILS ---
+        let mathJaxLoading = false;
+
+        function typesetMath(container = null) {
+            if (window.MathJax) {
+                mathJaxLoading = true;
+                const target = container || document.body;
+
+                if (container) {
+                    container.classList.add('mathjax-loading');
+                }
+
+                MathJax.typesetPromise([target]).then(() => {
+                    mathJaxLoading = false;
+                    if (container) {
+                        container.classList.remove('mathjax-loading');
+                    }
+                }).catch((err) => {
+                    mathJaxLoading = false;
+                    if (container) {
+                        container.classList.remove('mathjax-loading');
+                    }
+                    console.warn('MathJax rendering error:', err);
+                });
+            }
+        }
+
+        // --- NAVIGATION ---
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            window.scrollTo(0, 0);
+
+            // Close mobile menu if open
+            document.getElementById('mobile-menu').classList.remove('open');
+
+            if (id === 'learn') {
+                renderExamples();
+            } else {
+                setTimeout(typesetMath, 50);
+            }
+        }
+
+        // Toggle Solution Function
+        function toggleSolution(index) {
+            const solDiv = document.getElementById(`sol-${index}`);
+            const btn = document.getElementById(`btn-sol-${index}`);
+
+            if (solDiv.classList.contains('hidden')) {
+                solDiv.classList.remove('hidden');
+                solDiv.classList.add('fade-in');
+                btn.innerHTML = '<i class="fa-solid fa-eye-slash mr-2"></i>ซ่อนผลการพิจารณา';
+                btn.classList.replace('bg-amber-100', 'bg-slate-200');
+                btn.classList.replace('text-amber-700', 'text-slate-700');
+                // Ensure MathJax renders if not already
+                typesetMath(solDiv);
+            } else {
+                solDiv.classList.add('hidden');
+                solDiv.classList.remove('fade-in');
+                btn.innerHTML = '<i class="fa-solid fa-eye mr-2"></i>แสดงผลการพิจารณา';
+                btn.classList.replace('bg-slate-200', 'bg-amber-100');
+                btn.classList.replace('text-slate-700', 'text-amber-700');
+            }
+        }
+
+        // --- RENDER LEARN SECTION ---
+        function renderExamples() {
+            const container = document.getElementById('examples-container');
+            container.innerHTML = exampleData.map((ex, idx) => {
+                const visualContent = ex.visual ? ex.visual : '<i class="fa-solid fa-gavel text-6xl text-slate-300"></i>';
+
+                return `
+                <div class="bg-white p-4 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition" role="article" aria-label="ตัวอย่างที่ ${idx + 1}: ${ex.title}">
+                    <div class="flex items-center justify-between mb-2 sm:mb-3 flex-wrap gap-2">
+                        <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2 sm:px-3 py-1 rounded-full" aria-label="หมวดหมู่: ${ex.type}">${ex.type}</span>
+                        <span class="text-slate-400 text-xs sm:text-sm font-mono">FILE #${idx + 1}</span>
+                    </div>
+                    <h4 class="font-bold text-sm sm:text-base text-slate-800 mb-2">${ex.title}</h4>
+                    <p class="text-slate-600 text-xs sm:text-sm mb-3 sm:mb-4 leading-relaxed">${ex.q}</p>
+                    <div class="mb-3 sm:mb-4 flex justify-center bg-slate-50 rounded-lg p-4 overflow-hidden">
+                       ${visualContent}
+                    </div>
+                    
+                    <button id="btn-sol-${idx}" onclick="toggleSolution(${idx})" class="w-full bg-amber-100 text-amber-700 py-2 rounded-lg text-xs sm:text-sm font-semibold hover:bg-amber-200 transition mb-2">
+                        <i class="fa-solid fa-eye mr-2"></i>แสดงผลการพิจารณา
+                    </button>
+
+                    <div id="sol-${idx}" class="hidden bg-slate-50 p-3 sm:p-4 rounded-lg border border-slate-200 transition-all duration-300">
+                        <div class="text-slate-800 text-xs sm:text-sm leading-relaxed">
+                            ${ex.method}
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            typesetMath(container);
+        }
+
+        // --- UTILS ---
+        function getRandomScenarios(count) {
+            let shuffled = [...scenariosBase].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, count);
+        }
+
+        function formatDesc(desc, nVal) {
+            // Replace [N]
+            let formatted = desc;
+            if (formatted.includes('<b>[N]</b>')) {
+                formatted = formatted.replace('<b>[N]</b>', `<span class="text-amber-600 font-bold text-base sm:text-lg underline decoration-dashed">${nVal || '?'}</span>`);
+            }
+            if (formatted.includes('[N]')) {
+                formatted = formatted.replace('[N]', `${nVal || '?'}`);
+            }
+            return formatted;
+        }
+
+        // --- QUIZ LOGIC ---
+        function createQuizCardHTML(scenario, index, isSolo = false) {
+            const cardId = isSolo ? `solo-0` : `group-${index}`;
+            const title = isSolo ? 'แฟ้มคดีสำหรับการว่าความเดี่ยว' : `สำนวนคดีทีมที่ ${index + 1}`;
+            const inputLabel = isSolo ? 'พิมพ์เลขที่ของคุณ (เพื่อสุ่มโจทย์)' : 'พิมพ์ผลรวมเลขที่สมาชิก (เพื่อสุ่มโจทย์)';
+
+            // Check for Visual
+            let visualHTML = '';
+            if (scenario.visual) {
+                visualHTML = `<div class="mb-3 flex justify-center" id="visual-${cardId}">${scenario.visual}</div>`;
+            }
+
+            return `
+            <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-slate-100 overflow-hidden" id="card-${cardId}" role="article" aria-label="${title}">
+                <div class="bg-gradient-to-r ${isSolo ? 'from-slate-700 to-slate-900' : 'from-blue-700 to-indigo-800'} p-3 sm:p-4 text-white flex justify-between items-center flex-wrap gap-2">
+                    <h3 class="font-bold text-base sm:text-lg"><i class="fa-solid ${isSolo ? 'fa-user-tie' : 'fa-users-gavel'} mr-1 sm:mr-2" aria-hidden="true"></i>${title}</h3>
+                    <span class="text-xs bg-white/20 px-2 py-1 rounded text-white font-mono" aria-label="ประเภท: ${scenario.type}">${scenario.type}</span>
+                </div>
+                
+                <div class="p-4 sm:p-5 md:p-6">
+                    ${visualHTML}
+                    <h4 class="font-bold text-slate-800 mb-2">${scenario.title}</h4>
+                    <div class="min-h-[60px] sm:min-h-[80px] mb-3 sm:mb-4 bg-slate-50 p-3 rounded-lg border border-slate-200 text-slate-700 text-xs sm:text-sm leading-relaxed" id="desc-${cardId}" aria-live="polite">
+                        ${formatDesc(scenario.desc, null)}
+                    </div>
+
+                    <div class="space-y-3 sm:space-y-4">
+                        <!-- Input Variable -->
+                        <div>
+                            <label for="input-n-${cardId}" class="block text-xs font-semibold text-slate-500 mb-1">${inputLabel} (กำหนดค่า <b>[N]</b>)</label>
+                            <input type="number" id="input-n-${cardId}" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 sm:py-2 text-slate-800 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition" placeholder="กรอกตัวเลข..." oninput="updateQuestionText('${cardId}', '${scenario.id}')" aria-label="${inputLabel}" onkeypress="if(event.key==='Enter') document.getElementById('input-ans-${cardId}').focus()">
+                        </div>
+
+                        <!-- Input Answer -->
+                        <div>
+                            <label for="input-ans-${cardId}" class="block text-xs font-semibold text-amber-600 mb-1">การตัดสินใจของคุณ (${scenario.ansUnit})</label>
+                            <input type="number" id="input-ans-${cardId}" step="0.5" class="w-full bg-amber-50 border border-amber-300 rounded-lg px-3 py-2.5 sm:py-2 text-slate-800 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition" placeholder="ระบุตัวเลขคำตอบ" aria-label="ระบุคำตอบที่ได้" onkeypress="if(event.key==='Enter') checkAnswer('${cardId}', '${scenario.id}')">
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button onclick="checkAnswer('${cardId}', '${scenario.id}')" class="flex-1 bg-amber-600 text-white py-2.5 sm:py-2 rounded-lg font-medium hover:bg-amber-700 active:scale-95 transition shadow-md text-sm sm:text-base focus:ring-2 focus:ring-amber-400" aria-label="วินิจฉัยคดี">
+                                <i class="fa-solid fa-gavel mr-2" aria-hidden="true"></i>พิพากษาคดี (Submit)
+                            </button>
+                            <button onclick="clearQuizCard('${cardId}')" class="bg-slate-200 text-slate-700 px-4 py-2.5 sm:py-2 rounded-lg font-medium hover:bg-slate-300 active:scale-95 transition shadow-sm text-sm sm:text-base focus:ring-2 focus:ring-slate-400" aria-label="ล้างข้อมูล">
+                                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Result Area -->
+                    <div id="result-${cardId}" class="hidden mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-slate-100" aria-live="polite" aria-atomic="true"></div>
+                </div>
+            </div>
+            `;
+        }
+
+        // Store current scenarios in memory
+        let currentScenarios = {};
+
+        function setupGroupQuiz() {
+            showSection('group-quiz');
+            const container = document.getElementById('group-quiz-container');
+            container.innerHTML = '';
+            currentScenarios = {};
+
+            const scenarios = getRandomScenarios(4);
+
+            scenarios.forEach((sc, idx) => {
+                const key = `group-${idx}`;
+                currentScenarios[key] = sc;
+                container.innerHTML += createQuizCardHTML(sc, idx, false);
+            });
+            typesetMath();
+        }
+
+        function setupSoloQuiz() {
+            showSection('solo-quiz');
+            const container = document.getElementById('solo-quiz-container');
+            container.innerHTML = '';
+            currentScenarios = {};
+
+            const sc = getRandomScenarios(1)[0];
+            const key = `solo-0`;
+            currentScenarios[key] = sc;
+            container.innerHTML = createQuizCardHTML(sc, 0, true);
+            typesetMath();
+        }
+
+        function updateQuestionText(cardId, scenarioId) {
+            const val = document.getElementById(`input-n-${cardId}`).value;
+            const scenario = currentScenarios[cardId];
+
+            if (val && scenario) {
+                // Update Description
+                document.getElementById(`desc-${cardId}`).innerHTML = formatDesc(scenario.desc, val);
+                typesetMath(document.getElementById(`desc-${cardId}`));
+
+                // Update Visual if present
+                const visualEl = document.getElementById(`visual-${cardId}`);
+                if (visualEl && scenario.visual) {
+                    visualEl.innerHTML = formatDesc(scenario.visual, val);
+                }
+            }
+        }
+
+        function clearQuizCard(cardId) {
+            document.getElementById(`input-n-${cardId}`).value = '';
+            document.getElementById(`input-ans-${cardId}`).value = '';
+
+            const scenario = currentScenarios[cardId];
+            if (scenario) {
+                document.getElementById(`desc-${cardId}`).innerHTML = formatDesc(scenario.desc, null);
+                typesetMath(document.getElementById(`desc-${cardId}`));
+
+                // Reset Visual
+                const visualEl = document.getElementById(`visual-${cardId}`);
+                if (visualEl && scenario.visual) {
+                    visualEl.innerHTML = formatDesc(scenario.visual, null);
+                }
+            }
+
+            const resultDiv = document.getElementById(`result-${cardId}`);
+            resultDiv.classList.add('hidden');
+            resultDiv.innerHTML = '';
+
+            document.getElementById(`input-n-${cardId}`).focus();
+        }
+
+        function checkAnswer(cardId, scenarioId) {
+            const nVal = parseFloat(document.getElementById(`input-n-${cardId}`).value);
+            const userAns = parseFloat(document.getElementById(`input-ans-${cardId}`).value);
+            const resultDiv = document.getElementById(`result-${cardId}`);
+            const scenario = currentScenarios[cardId];
+            const cardElement = document.getElementById(`card-${cardId}`);
+
+            if (isNaN(nVal) || isNaN(userAns)) {
+                alert("ทนายความโปรดระบุตัวเลขข้อมูลให้ครบถ้วนก่อนพิจารณาคดี");
+                return;
+            }
+
+            // Calculate Correct Answer
+            const correctAns = scenario.solve(nVal);
+            const diff = Math.abs(correctAns - userAns);
+            const isCorrect = diff <= 0.05; // Slightly lenient for rounding
+
+            // Add visual feedback to card
+            if (isCorrect) {
+                cardElement.classList.add('result-correct');
+                setTimeout(() => cardElement.classList.remove('result-correct'), 600);
+            } else {
+                cardElement.classList.add('result-incorrect');
+                setTimeout(() => cardElement.classList.remove('result-incorrect'), 500);
+            }
+
+            // HTML for Result with enhanced animations
+            let html = '';
+            if (isCorrect) {
+                html = `
+                    <div class="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300 rounded-lg p-3 sm:p-4 text-center result-correct shadow-lg">
+                        <div class="result-icon">
+                            <i class="fa-solid fa-circle-check text-green-500 text-3xl sm:text-4xl mb-2 animate-bounce"></i>
+                        </div>
+                        <h4 class="text-green-700 font-bold text-base sm:text-lg mb-1">🎉 การวินิจฉัยถูกต้อง! 🎉</h4>
+                        <p class="text-xs sm:text-sm text-green-600 mt-1">ทางเลือก/คำตอบที่ถูกตามกฎหมายคือ <strong>${correctAns}</strong></p>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div class="bg-gradient-to-br from-red-50 to-rose-50 border-2 border-red-300 rounded-lg p-3 sm:p-4 text-center result-incorrect shadow-lg">
+                        <div class="result-icon">
+                            <i class="fa-solid fa-circle-xmark text-red-500 text-3xl sm:text-4xl mb-2"></i>
+                        </div>
+                        <h4 class="text-red-700 font-bold text-base sm:text-lg mb-1">❌ วินิจฉัยผิดพลาด คดีอาจพลิก!</h4>
+                        <p class="text-xs sm:text-sm text-red-600">ทางเลือก/คำตอบที่ถูกตามกฎหมายคือ <strong>${correctAns}</strong></p>
+                        <p class="text-xs text-slate-500 mt-1">การตัดสินใจของคุณ: <strong>${userAns}</strong></p>
+                    </div>
+                `;
+            }
+
+            // Show Solution Logic
+            html += `
+                <div class="mt-3 sm:mt-4 bg-slate-50 p-3 sm:p-4 rounded-lg border border-slate-200 text-left text-xs sm:text-sm">
+                    <p class="font-bold text-slate-700 mb-2"><i class="fa-solid fa-book-open-reader mr-1" aria-hidden="true"></i>คำอธิบายทางกฎหมาย:</p>
+                    <p class="text-slate-600 mb-2">อ้างอิงจากสถานการณ์ตัวแปรที่คุณกรอก <b>[N] = ${nVal}</b></p>
+                    <div class="text-slate-800 bg-white p-4 rounded-lg border-2 border-slate-200 text-sm sm:text-base my-3 mathjax-loading leading-relaxed shadow-sm">
+                        ${scenario.formula}
+                    </div>
+                </div>
+            `;
+
+            resultDiv.innerHTML = html;
+            resultDiv.classList.remove('hidden');
+
+            setTimeout(() => {
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+
+            const formulaDiv = resultDiv.querySelector('.mathjax-loading');
+            if (formulaDiv) {
+                typesetMath(formulaDiv);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.MathJax) {
+                MathJax.config = {
+                    ...MathJax.config,
+                    'HTML-CSS': {
+                        ...MathJax.config['HTML-CSS'],
+                        linebreaks: { automatic: true, width: 'container' }
+                    },
+                    'SVG': {
+                        ...MathJax.config['SVG'],
+                        linebreaks: { automatic: true, width: 'container' }
+                    }
+                };
+            }
+            typesetMath();
+        });
+    </script>
+</body>
+
+</html>
